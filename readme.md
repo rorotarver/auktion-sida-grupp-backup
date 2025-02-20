@@ -19,10 +19,10 @@ export class Auction{
 
 ## Frontend
 * index.html  funkar = listar alla auktioner
-!image(./all.png)
+![image](./all.png)
 
 * bygg en oneauction.html - ska innehålla information om gjorda bud + formulär för att lägga bud
-!image(./oneauction.png)
+![image](./oneauction.png)
 
 * room.ts ska hämta aktuell auction via fetch - skriva ut namn etc
 * room.ts hookar upp med websocket och ni implemnterar 
