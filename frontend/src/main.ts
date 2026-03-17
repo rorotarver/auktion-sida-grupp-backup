@@ -29,3 +29,4 @@ function createAuctionRow(auction: Auction): HTMLTableRowElement {
   
 }
 
+

@@ -3,6 +3,7 @@ import http from 'http';
 import { Server, Socket } from 'socket.io';
 import *  as data  from './data/database';
 import cors from 'cors';
+import { testDataBaseConnection } from './data/mysql';
 
 const app = express();
 app.use(cors())
@@ -45,8 +46,19 @@ app.get('/api/auctions/:id', (req, res) => {
 
 // Start the server
 data.Init();
-const PORT = 3000;
-server.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+testDataBaseConnection().then((isConnected) => {
+  if (isConnected) {
+    const PORT = 3000;
+    server.listen(PORT, () => {
+      console.log(`Server is running on http://localhost:${PORT}`);
+    });
+  } else {
+    console.error('Failed to connect to the database. Server not started.');
+  }
+});
+
+app.get("/api/health/db", async (req, res) => {
+const ok = await testDataBaseConnection();
+res.status(ok ? 200 : 500).json({ ok });
 });
 
