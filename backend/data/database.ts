@@ -8,4 +8,6 @@ export function Init(){
     auctions.push(new Auction("S-991","Fotboll",10))
 };
 
+/* TEST */
+
 
