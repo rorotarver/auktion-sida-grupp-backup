@@ -87,6 +87,29 @@ app.get('/api/auctions/:id', async (req, res) => {
 
 });
 
+app.get('/api/auctions/:id/bids', async (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) {
+    res.status(400).json({ error: 'Ogiltigt ID' });
+    return;
+  }
+  try {
+    type BidRow = RowDataPacket & {
+      id: number;
+      auction_id: number;
+      customer_id: number;
+      amount: number;
+      created_at: string;
+    };
+
+    const rows = await dbQuery<BidRow>('SELECT id, auction_id, customer_id, amount, created_at FROM bids WHERE auction_id = ?', [id]);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Kunde inte hämta bud' });
+  }
+});
+
 
 app.get("/api/health/db", async (req, res) => {
 const ok = await testDataBaseConnection();
