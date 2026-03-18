@@ -3,7 +3,13 @@ import http from 'http';
 import { Server, Socket } from 'socket.io';
 import { RowDataPacket } from 'mysql2';
 import cors from 'cors';
-import { dbQuery, testDataBaseConnection } from './data/mysql';
+import { pool, dbExecute, dbQuery, testDataBaseConnection } from './data/mysql';
+import { OkPacket } from 'mysql2';
+
+interface BidRequestBody {
+  customerId: number;
+  amount: number;
+}
 
 const app = express();
 app.use(cors())
@@ -98,11 +104,27 @@ app.get('/api/auctions/:id/bids', async (req, res) => {
       id: number;
       auction_id: number;
       customer_id: number;
+      customer_name: string;
       amount: number;
       created_at: string;
     };
 
-    const rows = await dbQuery<BidRow>('SELECT id, auction_id, customer_id, amount, created_at FROM bids WHERE auction_id = ?', [id]);
+    const rows = await dbQuery<BidRow>(`
+      SELECT 
+       b.id,
+       b.auction_id, 
+       b.customer_id, 
+       CONCAT(c.first_name, " ", c.last_name) AS customer_name,
+       b.amount, 
+       b.created_at 
+      FROM bids b 
+      INNER JOIN customers c ON c.id = b.customer_id 
+      WHERE b.auction_id = ?
+      ORDER BY b.amount DESC, b.created_at DESC
+      `,
+      [id]
+    );
+
     res.json(rows);
   } catch (err) {
     console.error(err);
@@ -116,6 +138,111 @@ const ok = await testDataBaseConnection();
 res.status(ok ? 200 : 500).json({ ok });
 });
 
+app.post('/api/auctions/:id/bids', express.json(), async (req, res) => {
+    const auctionId = Number(req.params.id);
+    const customerId = Number((req.body as BidRequestBody).customerId);
+    const amount = Number((req.body as BidRequestBody).amount);
+
+    if (Number.isNaN(auctionId) || Number.isNaN(customerId) || Number.isNaN(amount)) {
+      res.status(400).json({ error: 'Ogiltigt ID eller belopp' });
+      return;
+    }
+
+
+  const conn = await pool.getConnection(); // Ta en anslutning för transaktion
+  try {
+    await conn.beginTransaction(); // Starta transaktion
+
+    // Lås raden för auktionen så ingen annan kan lägga bud samtidigt
+    const [auctionCheckRows] = await conn.query<RowDataPacket[] & {
+      id: number;
+      starting_price: number;
+      status: string;
+      end_time: Date;
+    }[]>(
+      'SELECT id, starting_price, status, end_time FROM auctions WHERE id = ? FOR UPDATE',
+      [auctionId]
+    );
+
+    if (auctionCheckRows.length === 0) {
+      await conn.rollback();
+      res.status(404).json({ error: 'Auktion hittades inte' });
+      return;
+    }
+
+    const auction = auctionCheckRows[0];
+    if (auction.status !== 'active') {
+      await conn.rollback();
+      res.status(400).json({ error: 'Auktionen är inte aktiv' });
+      return;
+    }
+
+    if (new Date(auction.end_time).getTime() <= Date.now()) {
+      await conn.rollback();
+      res.status(400).json({ error: 'Auktionen har avslutats' });
+      return;
+    }
+
+    // Kontrollera att kunden finns
+    const [customerRows] = await conn.query<RowDataPacket[] & { id: number }[]>(
+      'SELECT id FROM customers WHERE id = ?',
+      [customerId]
+    );
+    if (customerRows.length === 0) {
+      await conn.rollback();
+      res.status(404).json({ error: 'Kunden hittades inte' });
+      return;
+    }
+
+    // Hämta högsta budet och beräkna minsta acceptabla bud
+    const [maxBidRows] = await conn.query<RowDataPacket[] & { max_bid: number | null }[]>(
+      'SELECT MAX(amount) AS max_bid FROM bids WHERE auction_id = ?',
+      [auctionId]
+    );
+    const maxBid = Number(maxBidRows[0]?.max_bid ?? 0);
+    const minAcceptableBid = maxBid > 0 ? maxBid : Number(auction.starting_price);
+
+    if (amount <= minAcceptableBid) {
+      await conn.rollback();
+      res.status(400).json({ error: 'Budet måste vara högre än nuvarande pris', minAcceptableBid });
+      return;
+    }
+    if (amount > minAcceptableBid * 10) {
+      await conn.rollback();
+      res.status(400).json({ error: 'Budet är orimligt högt', minAcceptableBid });
+      return;
+    }
+
+    // Placera bud
+    const [insertBidResult] = await conn.query<OkPacket>(
+      'INSERT INTO bids (auction_id, customer_id, amount) VALUES (?, ?, ?)',
+      [auctionId, customerId, amount]
+    );
+    const bidId = insertBidResult.insertId;
+
+    // Lägg till transaktion
+    await conn.query(
+      'INSERT INTO transactions (auction_id, bid_id, amount, transaction_type, status) VALUES (?, ?, ?, ?, ?)',
+      [auctionId, bidId, amount, 'bid_placed', 'completed']
+    );
+
+    // Commit transaktion – allt lyckades
+    await conn.commit();
+
+    // Skicka event via socket
+    io.to(String(auctionId)).emit('bidUpdated', { auction_id: auctionId, customer_id: customerId, bid_id: bidId, amount });
+
+    res.status(201).json({ message: 'Bud placerat', bid_id: bidId, auction_id: auctionId, customer_id: customerId, amount });
+
+  } catch (err) {
+    console.error(err);
+    await conn.rollback(); // Återställ allt vid fel
+    res.status(500).json({ error: 'Kunde inte placera bud' });
+  } finally {
+    conn.release(); // Viktigt: släpp alltid anslutningen tillbaka till poolen
+  }
+});
+
 const PORT = 3000;
 
 testDataBaseConnection().then((isConnected) => {
@@ -127,4 +254,3 @@ console.log(`Server is running on http://localhost:${PORT}`);
 console.error('Failed to connect to database. Server not started.');
 }
 });
-

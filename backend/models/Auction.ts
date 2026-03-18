@@ -3,3 +3,8 @@ export interface Auction {
     name: string;
     price: number;
 }
+
+export type AuctionBidRequest = {
+    customerId: number;
+    amount: number;
+}
