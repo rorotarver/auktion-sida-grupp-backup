@@ -49,3 +49,13 @@ Content-Type: application/json
 "customerId": "inte-ett-nummer",
 "amount": "fel"
 }
+
+### Place bid (invalid auction id - should return 400)
+POST http://localhost:3000/api/auctions/abc/bids
+Content-Type: application/json
+
+{
+"customerId": 2,
+"amount": 135000
+}
+
