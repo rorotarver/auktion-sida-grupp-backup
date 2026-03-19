@@ -1,0 +1,128 @@
+import { RowDataPacket } from 'mysql2';
+import { dbQuery } from '../data/mysql';
+import { placeBid } from '../services/bidService';
+import { app } from '../server';
+import { io } from '../server';
+
+interface BidRequestBody {
+  customerId: number;
+  amount: number;
+}
+
+app.get('/api/auctions', async (req, res) => {
+  try {
+    type AuctionRow = RowDataPacket & {
+      id: number;
+      title: string;
+      description: string;
+      starting_price: number;
+      reserve_price: number;
+      start_time: string;
+      end_time: string;
+      status: string;
+      winner_customer_id: number | null;
+      created_at: string;
+    };
+
+    const rows = await dbQuery<AuctionRow>('SELECT id, title, description, starting_price, reserve_price, start_time, end_time, status, winner_customer_id, created_at FROM auctions');
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Kunde inte hämta auktioner' });
+  }
+});
+
+app.get('/api/auctions/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) {
+    res.status(400).json({ error: 'Ogiltigt ID' });
+    return;
+  }
+  try {
+    type AuctionRow = RowDataPacket & {
+      id: number;
+      title: string;
+      starting_price: number;
+      status: string;
+      end_time: Date;
+    };
+
+    const rows = await dbQuery<AuctionRow>('SELECT id, title, starting_price, status, end_time FROM auctions WHERE id = ?', [id]);
+    if (rows.length === 0) {
+      res.status(404).json({ error: 'Auktion hittades inte' });
+      return;
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Kunde inte hämta auktion' });
+  }
+
+
+});
+
+app.get('/api/auctions/:id/bids', async (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) {
+    res.status(400).json({ error: 'Ogiltigt ID' });
+    return;
+  }
+  try {
+    type BidRow = RowDataPacket & {
+      id: number;
+      auction_id: number;
+      customer_id: number;
+      customer_name: string;
+      amount: number;
+      created_at: string;
+    };
+
+    const rows = await dbQuery<BidRow>(`
+      SELECT 
+       b.id,
+       b.auction_id, 
+       b.customer_id, 
+       CONCAT(c.first_name, " ", c.last_name) AS customer_name,
+       b.amount, 
+       b.created_at 
+      FROM bids b 
+      INNER JOIN customers c ON c.id = b.customer_id 
+      WHERE b.auction_id = ?
+      ORDER BY b.amount DESC, b.created_at DESC
+      `,
+      [id]
+    );
+
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Kunde inte hämta bud' });
+  }
+});
+
+app.post('/api/auctions/:id/bids', async (req, res) => {
+    const auctionId = Number(req.params.id);
+    const customerId = Number((req.body as BidRequestBody).customerId);
+    const amount = Number((req.body as BidRequestBody).amount);
+
+    if (Number.isNaN(auctionId) || Number.isNaN(customerId) || Number.isNaN(amount)) {
+      res.status(400).json({ error: 'Ogiltigt ID eller belopp' });
+      return;
+    }
+
+
+  try {
+    const result = await placeBid(auctionId, customerId, amount);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error, minAcceptableBid: result.minAcceptableBid });
+      return;
+    }
+
+    io.to(String(auctionId)).emit('bidUpdated', result.data);
+    res.status(201).json({ message: 'Bud placerat', ...result.data });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Kunde inte placera bud' });
+  }
+});
