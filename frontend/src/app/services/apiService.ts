@@ -56,3 +56,4 @@ export const removeAuction = async (auction: Auction): Promise<void> => {
 // Hämta en auktion med id
 
 // Uppdatera en auktion? När bud läggs?
+// export const updateAuction
