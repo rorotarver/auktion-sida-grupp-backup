@@ -1,34 +1,36 @@
 "use client";
 
-import { useContext } from "react";
-import { AuctionContext } from "../contexts/AuctionContext";
+import { useEffect, useState } from "react";
+import { Auction } from "../models/Auction";
+import { fetchAuctions } from "../services/apiService";
 
-export default function ShowAuctions() {
-  const { auctions } = useContext(AuctionContext);
-
-  /* const [auctions, setAuctions] = useState<Auction[]>([]);
+export const ShowAuctions = () => {
+  const [auctions, setAuctions] = useState<Auction[]>([]);
 
   useEffect(() => {
     const loadAuctions = async () => {
       const auctions = await fetchAuctions();
-      setAuctions(auctions);
+
       console.log(auctions);
+      setAuctions(auctions);
     };
     loadAuctions();
-  }, []); */
+  }, []);
 
   // Hämta auktioner här
   // Rendera i return med map
   return (
-    <ul>
+    <section>
       {auctions.map((a) => (
-        <li key={a.id}>
-          <span>{a.name}</span>
-          <span className="text-right">{a.minprice} kr</span>
-        </li>
+        <div key={a.id}>
+          <h2>{a.title}</h2>
+          <p>{a.description}</p>
+          <p>{Number(a.starting_price).toLocaleString("sv-SE")} kr</p>
+          <p>{new Date(a.end_time).toLocaleString("sv-SE")}</p>
+        </div>
       ))}
-    </ul>
+    </section>
   );
-}
+};
 
 // Glöm inte placera komponenten i page.tsx return

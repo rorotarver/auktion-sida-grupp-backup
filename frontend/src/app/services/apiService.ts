@@ -1,7 +1,8 @@
 import { Auction } from "../models/Auction";
+import { Bid } from "../models/Bid";
 
 
-const API_URL = "http://localhost:3000/api/"; // Ändra till korrekt URL
+const API_URL = "http://localhost:3000/api/auctions"; // Ändra till korrekt URL
 
 // Hämtar alla auktioner
 export const fetchAuctions = async (): Promise<Auction[]> => {
@@ -17,43 +18,49 @@ export const fetchAuctions = async (): Promise<Auction[]> => {
   }
 };
 
-// Lägger till auktion
-export const addAuction = async (auction: Omit<Auction, "id">): Promise<Auction> => {
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(auction),
-    });
-    if (!response.ok) {
-      throw new Error("Failed to add auction");
-    }
-    return await response.json();
-  } catch (error) {
-    console.error("Error adding auction:", error);
-    throw error;
-  }
-};
-
-// Tar bort produkt
-export const removeAuction = async (auction: Auction): Promise<void> => {
-    try {
-        const response = await fetch(`${API_URL}/${auction.id}`, {
-            method: "DELETE",
-        });
-        if (!response.ok) {
-            throw new Error("Failed to remove auction");
-        }
-        return;
-    } catch (error) {
-        console.error("Error removing auction:", error);
-        throw error;
-    }
-};
-
 // Hämta en auktion med id
+export const getAuctionById = async (id: number) => {
+  const response = await fetch(`${API_URL}/${id}`);
 
-// Uppdatera en auktion? När bud läggs?
-// export const updateAuction
+  if (!response.ok) {
+    throw new Error("Failed to fetch auction");
+  }
+
+  const data = await response.json();
+  return data;
+};
+
+// Hämtar en auktions bud
+export const getBidsByAuction = async (auctionId: number): Promise<Bid[]> => {
+  const response = await fetch(
+    `${API_URL}/${auctionId}/bids`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch bids");
+  }
+
+  const data = await response.json();
+  return data;
+};
+
+// Skickar ett nytt bud
+export const placeBid = async (
+  id: number,
+  bid: { customerId: number; amount: number }
+): Promise<PlaceBidResponse> => {
+  const response = await fetch(`${API_URL}/${id}/bids`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(bid),
+  });
+
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error);
+  }
+
+  return response.json();
+};
