@@ -1,3 +1,29 @@
+/*
+  SOCKET CONTRACT — läs detta innan du jobbar i room.ts
+  
+  ANSLUTNING:
+    const socket = io('http://localhost:3000', { query: { roomName: auctionId } });
+    Klienten joinar automatiskt rätt rum vid connect.
+
+  CLIENT → SERVER:
+    socket.emit('placeBid', { customerId: number, amount: number })
+    (auctionId hämtas automatiskt från roomName i query)
+
+  SERVER → CLIENT (bara till dig):
+    socket.on('bidRefused', { error: string, minAcceptableBid?: number })
+
+  SERVER → ALLA I RUMMET:
+    socket.on('bidUpdated', {
+      bid_id: number,
+      auction_id: number,
+      customer_id: number,
+      customer_name: string,
+      amount: number,
+      created_at: string
+    })
+*/
+
+
 import { Socket } from 'socket.io';
 import { io } from '../server';
 import { placeBid } from '../services/bidService';
