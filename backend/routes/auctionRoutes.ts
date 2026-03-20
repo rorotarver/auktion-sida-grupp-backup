@@ -118,6 +118,23 @@ app.get('/api/auctions/:id/bids', async (req, res) => {
   }
 });
 
+app.get('/api/customers', async (req, res) => {
+  try {
+    type CustomerRow = RowDataPacket & {
+      id: number;
+      first_name: string;
+      last_name: string;
+      email: string;
+    };
+
+    const rows = await dbQuery<CustomerRow>('SELECT id, first_name, last_name, email FROM customers ORDER BY first_name ASC');
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Kunde inte hämta kunder' });
+  }
+});
+
 app.post('/api/auctions/:id/bids', async (req, res) => {
     const auctionId = Number(req.params.id);
     const customerId = Number((req.body as BidRequestBody).customerId);

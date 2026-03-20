@@ -13,6 +13,8 @@ GET http://localhost:3000/api/auctions/abc
 ### Bids for one auction
 GET http://localhost:3000/api/auctions/2/bids
 
+### Return list of customers
+GET http://localhost:3000/api/customers
 
 ### Place bid with valid data
 POST http://localhost:3000/api/auctions/1/bids

@@ -8,7 +8,9 @@ export type PlaceBidResult =
         bid_id: number;
         auction_id: number;
         customer_id: number;
+        customer_name: string;
         amount: number;
+        created_at: string;
       };
     }
   | {
@@ -53,8 +55,8 @@ export async function placeBid(
       return { ok: false, status: 400, error: 'Auktionen har avslutats' };
     }
 
-    const [customerRows] = await conn.query<RowDataPacket[] & { id: number }[]>(
-      'SELECT id FROM customers WHERE id = ?',
+    const [customerRows] = await conn.query<RowDataPacket[] & { id: number; first_name: string; last_name: string }[]>(
+      'SELECT id, first_name, last_name FROM customers WHERE id = ?',
       [customerId]
     );
     if (customerRows.length === 0) {
@@ -96,13 +98,17 @@ export async function placeBid(
 
     await conn.commit();
 
+    const now = new Date().toISOString();
+
     return {
       ok: true,
       data: {
         bid_id: bidId,
         auction_id: auctionId,
         customer_id: customerId,
+        customer_name: `${customerRows[0].first_name} ${customerRows[0].last_name}`,
         amount,
+        created_at: now,
       },
     };
   } catch (err) {
