@@ -57,7 +57,6 @@ app.get('/api/auctions/:id', async (req, res) => {
         a.description,
         a.starting_price,
         a.reserve_price,
-        a.current_price,
         a.status,
         a.end_time,
         COALESCE(MAX(b.amount), a.starting_price) AS current_price
