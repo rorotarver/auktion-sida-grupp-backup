@@ -42,12 +42,31 @@ app.get('/api/auctions/:id', async (req, res) => {
     type AuctionRow = RowDataPacket & {
       id: number;
       title: string;
+      description: string;
       starting_price: number;
+      reserve_price: number;
+      current_price: number;
       status: string;
       end_time: Date;
     };
 
-    const rows = await dbQuery<AuctionRow>('SELECT id, title, starting_price, status, end_time FROM auctions WHERE id = ?', [id]);
+    const rows = await dbQuery<AuctionRow>(`
+      SELECT 
+        a.id,
+        a.title,
+        a.description,
+        a.starting_price,
+        a.reserve_price,
+        a.current_price,
+        a.status,
+        a.end_time,
+        COALESCE(MAX(b.amount), a.starting_price) AS current_price
+      FROM auctions a
+      LEFT JOIN bids b ON b.auction_id = a.id
+      WHERE a.id = ?
+      GROUP BY a.id, a.title, a.description, a.starting_price, a.reserve_price, a.status, a.end_time
+      `, [id]);
+   
     if (rows.length === 0) {
       res.status(404).json({ error: 'Auktion hittades inte' });
       return;
