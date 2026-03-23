@@ -9,7 +9,7 @@
     socket.emit('placeBid', { customerId: number, amount: number })
     (auctionId hämtas automatiskt från roomName i query)
 
-  SERVER → CLIENT (bara till dig):
+  SERVER → CLIENT (vid fel):
     socket.on('bidRefused', { error: string, minAcceptableBid?: number })
 
   SERVER → ALLA I RUMMET:
@@ -35,6 +35,7 @@ interface PlaceBidPayload {
   amount: number;
 }
 
+// Hjälpfunktion för att extrahera auctionId från socketens query parameter "roomName"
 function getAuctionIdFromSocket(socket: Socket): number | null {
   const rawRoomName = socket.handshake.query.roomName;
   const roomName = Array.isArray(rawRoomName) ? rawRoomName[0] : rawRoomName;
@@ -46,31 +47,35 @@ function getAuctionIdFromSocket(socket: Socket): number | null {
   return Number.isFinite(auctionId) ? auctionId : null;
 }
 
-
+// klient ansluter och joinar rum baserat på auctionId i query param "roomName"
 io.on('connection', (socket: Socket) => {
   console.log('A user connected:', socket.id);
 
+  // Försök hämta auctionId från socketens query och låt den join:a det rummet
   const auctionId = getAuctionIdFromSocket(socket);
+  // Om det finns ett giltigt auctionId, låt socketen join:a det rummet
   if (auctionId !== null) {
     socket.join(String(auctionId));
   }
-
+ // Nu lyssnar vi på "placeBid" event från klienten
   socket.on('placeBid', async (payload: PlaceBidPayload) => {
     const roomAuctionId = getAuctionIdFromSocket(socket);
     const requestAuctionId = Number(payload.auctionId ?? roomAuctionId);
     const customerId = Number(payload.customerId);
     const amount = Number(payload.amount);
-
+   // Validera att vi har giltiga nummer för auctionId, customerId och amount
     if (!Number.isFinite(requestAuctionId) || !Number.isFinite(customerId) || !Number.isFinite(amount)) {
       socket.emit('bidRefused', { error: 'Ogiltigt ID eller belopp' });
       return;
     }
 
+    // Validera att socketen är i rätt rum för den auktion som budet gäller
     if (roomAuctionId !== null && roomAuctionId !== requestAuctionId) {
       socket.emit('bidRefused', { error: 'Socket är ansluten till fel room för denna auktion' });
       return;
     }
 
+    // Försök placera budet och hantera resultatet
     try {
       const result = await placeBid(requestAuctionId, customerId, amount);
       if (!result.ok) {
@@ -80,7 +85,7 @@ io.on('connection', (socket: Socket) => {
         });
         return;
       }
-
+    // Om budet placerades framgångsrikt, skicka uppdateringen till alla i rummet
       io.to(String(requestAuctionId)).emit('bidUpdated', result.data);
     } catch (err) {
       console.error(err);
@@ -88,7 +93,7 @@ io.on('connection', (socket: Socket) => {
     }
   });
 
-  // Handle disconnection
+  // Hantera frånkoppling
   socket.on('disconnect', () => {
     console.log('A user disconnected:', socket.id);
   });
