@@ -19,7 +19,7 @@ GET http://localhost:3000/api/customers
 ### Place bid with valid data
 POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzc0Mjg2NTE5LCJleHAiOjE3NzQyOTAxMTl9.uSW7ZggZlDEZ8NoCq-cufsAc55GuOD_LfALVn-C7xNA
+Authorization: Bearer {{ JWT_TOKEN }}
 
 {
 "amount": 169999
@@ -28,7 +28,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxN
 ### Place bid (unknown customer)
 POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzc0Mjg2NTE5LCJleHAiOjE3NzQyOTAxMTl9.uSW7ZggZlDEZ8NoCq-cufsAc55GuOD_LfALVn-C7xNA
+Authorization: Bearer {{ JWT_TOKEN }}
 
 {
 "amount": 150000
@@ -37,7 +37,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxN
 ### Place bid (too low - should return 400)
 POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzc0Mjg2NTE5LCJleHAiOjE3NzQyOTAxMTl9.uSW7ZggZlDEZ8NoCq-cufsAc55GuOD_LfALVn-C7xNA
+Authorization: Bearer {{ JWT_TOKEN }}
 
 
 {
@@ -47,7 +47,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxN
 ### Place bid (invalid body - should return 400)
 POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzc0Mjg2NTE5LCJleHAiOjE3NzQyOTAxMTl9.uSW7ZggZlDEZ8NoCq-cufsAc55GuOD_LfALVn-C7xNA
+Authorization: Bearer {{ JWT_TOKEN }}
 
 {
 "amount": "fel"
@@ -56,7 +56,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxN
 ### Place bid (invalid auction id - should return 400)
 POST http://localhost:3000/api/auctions/abc/bids
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzc0Mjg2NTE5LCJleHAiOjE3NzQyOTAxMTl9.uSW7ZggZlDEZ8NoCq-cufsAc55GuOD_LfALVn-C7xNA
+Authorization: Bearer {{ JWT_TOKEN }}
 
 {
 "amount": 135000
