@@ -3,9 +3,9 @@ import { dbQuery } from '../data/mysql';
 import { placeBid } from '../services/bidService';
 import { app } from '../server';
 import { io } from '../server';
+import { AuthenticatedRequest, requireAuth } from '../middleware/auth';
 
 interface BidRequestBody {
-  customerId: number;
   amount: number;
 }
 
@@ -135,9 +135,9 @@ app.get('/api/customers', async (req, res) => {
   }
 });
 
-app.post('/api/auctions/:id/bids', async (req, res) => {
+app.post('/api/auctions/:id/bids', requireAuth, async (req: AuthenticatedRequest, res) => {
     const auctionId = Number(req.params.id);
-    const customerId = Number((req.body as BidRequestBody).customerId);
+    const customerId = req.user?.id;
     const amount = Number((req.body as BidRequestBody).amount);
 
     if (Number.isNaN(auctionId) || Number.isNaN(customerId) || Number.isNaN(amount)) {
@@ -147,6 +147,10 @@ app.post('/api/auctions/:id/bids', async (req, res) => {
 
 
   try {
+    if (!customerId) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
     const result = await placeBid(auctionId, customerId, amount);
     if (!result.ok) {
       res.status(result.status).json({ error: result.error, minAcceptableBid: result.minAcceptableBid });

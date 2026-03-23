@@ -2,11 +2,11 @@
   SOCKET CONTRACT — läs detta innan du jobbar i room.ts
   
   ANSLUTNING:
-    const socket = io('http://localhost:3000', { query: { roomName: auctionId } });
+    const socket = io('http://localhost:3000', { auth: { token: yourToken }, query: { roomName: auctionId } });
     Klienten joinar automatiskt rätt rum vid connect.
 
   CLIENT → SERVER:
-    socket.emit('placeBid', { customerId: number, amount: number })
+    socket.emit('placeBid', { amount: number, auctionId?: number })
     (auctionId hämtas automatiskt från roomName i query)
 
   SERVER → CLIENT (vid fel):
@@ -29,9 +29,9 @@ import { io } from '../server';
 import { placeBid } from '../services/bidService';
 
 
+
 interface PlaceBidPayload {
   auctionId?: number;
-  customerId: number;
   amount: number;
 }
 
@@ -61,7 +61,7 @@ io.on('connection', (socket: Socket) => {
   socket.on('placeBid', async (payload: PlaceBidPayload) => {
     const roomAuctionId = getAuctionIdFromSocket(socket);
     const requestAuctionId = Number(payload.auctionId ?? roomAuctionId);
-    const customerId = Number(payload.customerId);
+    const customerId = Number((socket.data.userId));
     const amount = Number(payload.amount);
    // Validera att vi har giltiga nummer för auctionId, customerId och amount
     if (!Number.isFinite(requestAuctionId) || !Number.isFinite(customerId) || !Number.isFinite(amount)) {
