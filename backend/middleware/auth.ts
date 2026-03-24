@@ -29,20 +29,18 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 export function socketAuthMiddleware(socket: Socket, next: (err?: Error) => void) {
-    const token = socket.handshake.auth?.token;
+   // const token = socket.handshake.auth?.token;
+  //  if(!token) {
+      //  return next(new Error('Authentication error: No token provided'));
+ //  }
 
-    if(!token) {
-        return next(new Error('Authentication error: No token provided'));
-    }
-
-    try {
-        const decoded = verifyToken(token);
-        if (!decoded) {
-            return next(new Error('Authentication error: Invalid token'));
-        }
-    } catch (err) {
-        return next(new Error('Authentication error: Token verification failed'));
-    }
-    socket.data.userId = (verifyToken(token) as { id: number }).id;
+ //   try {
+  //      const decoded = verifyToken(token);
+  //          return next(new Error('Authentication error: Invalid token'));
+   //     }
+   // } catch (err) {
+   //     return next(new Error('Authentication error: Token verification failed'));
+  //  }
+  //  socket.data.userId = (verifyToken(token) as { id: number }).id; * //
     next();
 }
