@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=League+Spartan:wght@100..900&family=Luckiest+Guy&display=swap');
+
+
+.container {
+    padding: 40px
+}
+
+.title {
+    text-align: center;
+    margin-bottom: 45px;
+    font-size: 28px;
+    font-family: "Archivo Black", sans-serif;
+    font-weight: 600;
+    font-style: normal;
+    color: #0f3548;
+}
+
+
+
+.brandRow {
+    display: grid;
+    grid-template-columns: repeat(4, 200px);
+    gap: 15px;
+    margin-bottom: 40px;
+    justify-content: center;
+}
+
+.brand {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    background-color: #f0f1f5;
+    border-radius: 8px;
+
+}
+
+.brand img {
+    width: 80px;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.brand:hover {
+    background-color: #dfe2e4;
+    transition: background-color 0.2s ease;
+}
+
+
+.infoWrapper {
+    background-color: #f0f1f5;
+    width: 100%;
+    padding: 40px 0;
+}
+
+.infoRow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.infoCard {
+    text-align: center;
+    border-radius: 8px;
+    background-color: white;
+}
+
+.infoCard h3 {
+    font-size: 1.2rem;
+    color: #000;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.infoCard p {
+    font-size: 1rem;
+    font-weight: 400;
+    margin-bottom: 10px;
+}
+
+.infoCardImage {
+    width: 100%;
+    height: 200px;
+    border-radius: 8px 8px 0 0;
+}
+
+.infoCardImage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.infoCardConten {
+    padding: 20px;
+}
+
+.infoTitle {
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: 500;
+    font-size: 22px;
+}
+
+.infoCard:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+}

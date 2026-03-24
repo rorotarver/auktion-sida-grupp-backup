@@ -25,14 +25,14 @@ require('./routes/healthRoutes');
 require('./sockets/auctionSocket');
 require('./routes/authRoutes');
 
-const PORT = 3000;
+const PORT = 5000;
 
 testDataBaseConnection().then((isConnected) => {
-if (isConnected) {
-server.listen(PORT, () => {
-console.log(`Server is running on http://localhost:${PORT}`);
-});
-} else {
-console.error('Failed to connect to database. Server not started.');
-}
+  if (isConnected) {
+    server.listen(PORT, () => {
+      console.log(`Server is running on http://localhost:${PORT}`);
+    });
+  } else {
+    console.error('Failed to connect to database. Server not started.');
+  }
 });

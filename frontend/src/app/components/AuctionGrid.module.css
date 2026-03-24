@@ -1,0 +1,22 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    margin-top: 50px;
+}
+
+.section {
+    background-color: #fdfdfd;
+    width: 100%;
+    padding: 40px 0;
+}
+
+.title {
+    text-align: left;
+    padding-left: 25px;
+    margin-bottom: 32px;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
