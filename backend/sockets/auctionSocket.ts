@@ -61,12 +61,7 @@ io.on('connection', (socket: Socket) => {
   socket.on('placeBid', async (payload: PlaceBidPayload) => {
     const roomAuctionId = getAuctionIdFromSocket(socket);
     const requestAuctionId = Number(payload.auctionId ?? roomAuctionId);
-<<<<<<< HEAD
-    const customerId = 1; //Number((socket.data.userId));
-    
-=======
     const customerId = 1; // Number(socket.data.userId); * // Här skulle vi normalt hämta customerId från socket.data.userId som sattes i auth
->>>>>>> f069da24be3da66dc7b9741ef86e901110494a2d
     const amount = Number(payload.amount);
    // Validera att vi har giltiga nummer för auctionId, customerId och amount
     if (!Number.isFinite(requestAuctionId) || !Number.isFinite(customerId) || !Number.isFinite(amount)) {
