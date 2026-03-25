@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 
 
-export const JWT_SECRET = process.env.JWT_SECRET || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzc0Mjg2NzcyLCJleHAiOjE3NzQyOTAzNzJ9.4d8GUoaWPxrCk6EPcD6E1u9iifJdOu0uLMFRVNWwJbg';
+export const JWT_SECRET = process.env.JWT_TOKEN || 'default';
 
 interface TokenPayload {
   id: number;

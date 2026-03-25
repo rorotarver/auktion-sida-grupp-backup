@@ -1,6 +1,6 @@
 import express from 'express';
 import http from 'http';
-import { Server } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 import cors from 'cors';
 import { testDataBaseConnection } from './data/mysql';
 import { socketAuthMiddleware } from './middleware/auth';
@@ -14,7 +14,7 @@ export const io = new Server(server, {
   },
 });
 
-io.use(socketAuthMiddleware);
+//io.use(socketAuthMiddleware);
 
 app.use(express.json());
 app.use(express.static('public'));
@@ -24,6 +24,8 @@ require('./routes/auctionRoutes');
 require('./routes/healthRoutes');
 require('./sockets/auctionSocket');
 require('./routes/authRoutes');
+
+
 
 const PORT = 3000;
 
