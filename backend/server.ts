@@ -14,7 +14,7 @@ export const io = new Server(server, {
   },
 });
 
-//io.use(socketAuthMiddleware);
+ // io.use(socketAuthMiddleware);
 
 app.use(express.json());
 app.use(express.static('public'));
