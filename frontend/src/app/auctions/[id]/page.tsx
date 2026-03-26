@@ -2,73 +2,92 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  getAuctionById,
-  getBidsByAuction,
-  placeBid,
-} from "../../services/apiService";
+import { getAuctionById, getBidsByAuction } from "../../services/apiService";
 import { Auction } from "../../models/Auction";
 import { Bid } from "../../models/Bid";
+import { io, Socket } from "socket.io-client";
+
+let socket: Socket;
 
 export default function AuctionDetail() {
   const params = useParams();
   const id = Number(params.id);
 
   const [auction, setAuction] = useState<Auction | null>(null);
-  const [bids, setBids] = useState<Bid[]>([]);
+  const [highestBid, setHighestBid] = useState<Bid | null>(null);
   const [amount, setAmount] = useState("");
 
-  // Hämta auktion + bud
   useEffect(() => {
+    if (isNaN(id)) return;
+
+    // Initiera socket
+    socket = io("http://localhost:3000", { query: { roomName: id } });
+
+    socket.on("connect", () => console.log("Socket connected:", socket.id));
+
+    // När ett nytt bud kommer
+    socket.on("bidUpdated", (bid: Bid) => {
+      setHighestBid((prev) =>
+        !prev || Number(bid.amount) > Number(prev.amount) ? bid : prev,
+      );
+    });
+
+    socket.on("bidRefused", (err) => {
+      console.error("Bud nekades:", err);
+      alert(err.error);
+    });
+
+    // Hämta initial data
     const loadData = async () => {
       const auctionData = await getAuctionById(id);
       setAuction(auctionData);
 
       const bidsData = await getBidsByAuction(id);
-      setBids(bidsData);
+      if (bidsData.length > 0) {
+        // Hitta högsta budet initialt
+        const maxBid = bidsData.reduce(
+          (max, b) => (Number(b.amount) > Number(max.amount) ? b : max),
+          bidsData[0],
+        );
+        setHighestBid(maxBid);
+      }
     };
 
-    if (!isNaN(id)) {
-      loadData();
-    }
+    loadData();
+
+    return () => {
+      socket.disconnect();
+      console.log("Socket disconnected");
+    };
   }, [id]);
 
-  // Lägg bud
-  const handleBid = async () => {
-    try {
-      await placeBid(id, {
-        customerId: 1,
-        amount: Number(amount),
-      });
+  const handleBid = () => {
+    if (!socket) return;
 
-      const updated = await getBidsByAuction(id);
-      setBids(updated);
+    socket.emit("placeBid", {
+      auctionId: id,
+      amount: Number(amount),
+    });
 
-      setAmount("");
-    } catch (err) {
-      alert("Budet misslyckades");
-    }
+    setAmount("");
   };
 
-  // Vi kan lägga till en global loader sen
   if (!auction) return <p>Laddar auktion...</p>;
 
   return (
     <div>
       <h1>{auction.title}</h1>
 
-      {/* Visa högsta bud istället för alla bud */}
+      {/* Högsta bud */}
       <h2>Högsta bud:</h2>
-      {bids.length > 0 ? (
-        <p>
-          {Number(
-            bids.sort((a, b) => Number(b.amount) - Number(a.amount))[0].amount,
-          ).toLocaleString("sv-SE")}{" "}
-          kr
-        </p>
+      {highestBid ? (
+        <p>{Number(highestBid.amount).toLocaleString("sv-SE")} kr</p>
       ) : (
         <p>Inga bud än</p>
       )}
+
+      {/* Vem leder */}
+      {highestBid && <p>{highestBid.customer_name} har det högsta budet!</p>}
 
       {/* Lägg bud */}
       <input
