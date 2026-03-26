@@ -26,7 +26,7 @@ require('./sockets/auctionSocket');
 require('./routes/authRoutes');
 
 
-const PORT = 5000;
+const PORT = process.env.LOCALHOST_PORT;
 
 
 testDataBaseConnection().then((isConnected) => {

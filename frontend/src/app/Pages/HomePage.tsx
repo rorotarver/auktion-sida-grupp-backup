@@ -7,25 +7,24 @@ import AuctionGrid from "../components/AuctionGrid";
 import { Auction } from "../models/Auction";
 import Footer from "../common/Footer";
 
-
 export default function HomePage() {
-    const [auctions, setAuctions] = useState<Auction[]>([]);
+  const [auctions, setAuctions] = useState<Auction[]>([]);
 
-    useEffect(() => {
-        fetch("http://localhost:5000/api/auctions")
-            .then((res) => res.json())
-            .then((data) => setAuctions(data));
-    }, []);
+  useEffect(() => {
+    fetch("http://localhost:3000/api/auctions") // Alexander använder port 5000
+      .then((res) => res.json())
+      .then((data) => setAuctions(data));
+  }, []);
 
-    return (
-        <div style={{ minHeight: "100vh" }}>
-            <BannerImage />
+  return (
+    <div style={{ minHeight: "100vh" }}>
+      <BannerImage />
 
-            <SectionInformation />
+      <SectionInformation />
 
-            <AuctionGrid auctions={auctions} />
+      <AuctionGrid auctions={auctions} />
 
-            <Footer />
-        </div>
-    );
+      <Footer />
+    </div>
+  );
 }
