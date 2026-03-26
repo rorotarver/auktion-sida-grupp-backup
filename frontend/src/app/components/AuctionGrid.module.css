@@ -1,22 +1,38 @@
-.grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    max-width: 1000px;
-    margin: 0 auto;
-    margin-top: 50px;
-}
-
 .section {
-    background-color: #fdfdfd;
-    width: 100%;
-    padding: 40px 0;
+    padding: 40px 24px;
 }
 
 .title {
-    text-align: left;
-    padding-left: 25px;
-    margin-bottom: 32px;
-    font-size: 1.8rem;
+    font-size: 1.4rem;
     font-weight: 600;
+    margin-bottom: 24px;
+    color: black;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.button {
+    background-color: #103545;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.button:hover {
+    background-color: #155470;
 }

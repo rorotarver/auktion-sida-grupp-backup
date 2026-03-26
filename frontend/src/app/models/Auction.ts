@@ -2,6 +2,7 @@
 export type Auction = {
 
     id: number,
+    car_id: number,
     title: string,
     description: string,
     starting_price: number,
@@ -9,7 +10,8 @@ export type Auction = {
     start_time: string,
     end_time: string,
     status: string,
-    winner_customer_id: number,
+    winner_customer_id: number | null;
+    image_url: string | null;
     created_at: string,
 }
 

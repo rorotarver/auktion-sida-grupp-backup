@@ -1,0 +1,69 @@
+.footer {
+    padding: 2rem;
+    background-color: #0f3547;
+    color: white;
+    width: 100%;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 630px;
+    margin: 0 auto;
+}
+
+.column h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.column ul {
+    list-style: none;
+    padding: 0;
+}
+
+.column ul li a {
+    color: #ccc;
+    text-decoration: none;
+}
+
+.column ul li a {
+    color: white;
+    text-decoration: none;
+}
+
+.logo {
+    margin-top: 2rem;
+    text-align: center;
+    max-width: 210px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.logo img {
+    width: 110px;
+}
+
+.socialList {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.socialList li {
+    cursor: pointer;
+    transition: transform 0.2s color 0.2s;
+    font-size: 1.8rem;
+}
+
+.socialList li:hover {
+    color: #e2eae0;
+    transition: transform 0.2s color 0.2s;
+}
+
+.linkList li {
+    margin-bottom: 0.6rem;
+    font-size: 1.1rem;
+}

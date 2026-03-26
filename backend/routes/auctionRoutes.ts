@@ -13,18 +13,23 @@ app.get('/api/auctions', async (req, res) => {
   try {
     type AuctionRow = RowDataPacket & {
       id: number;
+      car_id: number;
       title: string;
-      description: string;
       starting_price: number;
-      reserve_price: number;
-      start_time: string;
-      end_time: string;
       status: string;
-      winner_customer_id: number | null;
-      created_at: string;
+      image_url: string | null;
     };
 
-    const rows = await dbQuery<AuctionRow>('SELECT id, title, description, starting_price, reserve_price, start_time, end_time, status, winner_customer_id, created_at FROM auctions');
+    const rows = await dbQuery<AuctionRow>
+      (`
+      Select
+      a.id, a.car_id,
+      a.title, a.starting_price,
+      a.status, c.image_url
+      FROM auctions a
+      JOIN cars c ON c.id = a.car_id
+      LIMIT 3
+      `);
     res.json(rows);
   } catch (err) {
     console.error(err);
@@ -65,7 +70,7 @@ app.get('/api/auctions/:id', async (req, res) => {
       WHERE a.id = ?
       GROUP BY a.id, a.title, a.description, a.starting_price, a.reserve_price, a.status, a.end_time
       `, [id]);
-   
+
     if (rows.length === 0) {
       res.status(404).json({ error: 'Auktion hittades inte' });
       return;
@@ -136,14 +141,14 @@ app.get('/api/customers', async (req, res) => {
 });
 
 app.post('/api/auctions/:id/bids', requireAuth, async (req: AuthenticatedRequest, res) => {
-    const auctionId = Number(req.params.id);
-    const customerId = req.user?.id;
-    const amount = Number((req.body as BidRequestBody).amount);
+  const auctionId = Number(req.params.id);
+  const customerId = req.user?.id;
+  const amount = Number((req.body as BidRequestBody).amount);
 
-    if (Number.isNaN(auctionId) || Number.isNaN(customerId) || Number.isNaN(amount)) {
-      res.status(400).json({ error: 'Ogiltigt ID eller belopp' });
-      return;
-    }
+  if (Number.isNaN(auctionId) || Number.isNaN(customerId) || Number.isNaN(amount)) {
+    res.status(400).json({ error: 'Ogiltigt ID eller belopp' });
+    return;
+  }
 
 
   try {

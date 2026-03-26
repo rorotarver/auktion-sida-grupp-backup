@@ -1,21 +1,26 @@
 import styles from "./AuctionGrid.module.css";
 import AuctionCard from "./AuctionCard";
 import { Auction } from "../models/Auction";
+import Link from "next/link";
 
-interface Props {
+interface AuctionGridProps {
     auctions: Auction[];
-    limit?: number;
 }
 
-export default function AuctionGrid({ auctions, limit }: Props) {
-    const displayed = limit ? auctions.slice(0, limit) : auctions;
-
+export default function AuctionGrid({ auctions }: AuctionGridProps) {
     return (
         <div className={styles.section}>
-            <h2 className={styles.title}>Aktuella auktioner</h2>
+            <div className={styles.header}>
+                <h2 className={styles.title}>Aktuella auktioner</h2>
+                <Link href="/auctions" className={styles.button}>
+                    Se alla bilar</Link>
+            </div>
             <div className={styles.grid}>
-
+                {auctions.map((auction) => (
+                    <AuctionCard key={auction.id} auction={auction} />
+                ))}
             </div>
         </div>
     )
 }
+
