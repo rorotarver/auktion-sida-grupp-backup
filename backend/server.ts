@@ -3,7 +3,7 @@ import http from 'http';
 import { Server, Socket } from 'socket.io';
 import cors from 'cors';
 import { testDataBaseConnection } from './data/mysql';
-import { socketAuthMiddleware } from './middleware/auth';
+
 
 export const app = express();
 app.use(cors());
@@ -26,7 +26,7 @@ require('./sockets/auctionSocket');
 require('./routes/authRoutes');
 
 
-const PORT = process.env.LOCALHOST_PORT;
+const PORT = process.env.LOCALHOST_PORT || 3000; // Använd LOCALHOST_PORT från .env eller default till 3000
 
 
 testDataBaseConnection().then((isConnected) => {

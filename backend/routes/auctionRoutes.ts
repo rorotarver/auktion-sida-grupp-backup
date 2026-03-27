@@ -3,9 +3,9 @@ import { dbQuery } from '../data/mysql';
 import { placeBid } from '../services/bidService';
 import { app } from '../server';
 import { io } from '../server';
-import { AuthenticatedRequest, requireAuth } from '../middleware/auth';
 
 interface BidRequestBody {
+  customerId: number;
   amount: number;
 }
 
@@ -13,6 +13,7 @@ app.get('/api/auctions', async (req, res) => {
   try {
     type AuctionRow = RowDataPacket & {
       id: number;
+      customer_id: number;
       car_id: number;
       title: string;
       starting_price: number;
@@ -23,7 +24,7 @@ app.get('/api/auctions', async (req, res) => {
     const rows = await dbQuery<AuctionRow>
       (`
       Select
-      a.id, a.car_id,
+      a.id, a.customer_id, a.car_id,
       a.title, a.starting_price,
       a.status, c.image_url
       FROM auctions a
@@ -140,9 +141,9 @@ app.get('/api/customers', async (req, res) => {
   }
 });
 
-app.post('/api/auctions/:id/bids', requireAuth, async (req: AuthenticatedRequest, res) => {
+app.post('/api/auctions/:id/bids', async (req, res) => {
   const auctionId = Number(req.params.id);
-  const customerId = req.user?.id;
+  const customerId = Number((req.body as BidRequestBody).customerId); // Återinför customerId från request body
   const amount = Number((req.body as BidRequestBody).amount);
 
   if (Number.isNaN(auctionId) || Number.isNaN(customerId) || Number.isNaN(amount)) {
@@ -152,10 +153,6 @@ app.post('/api/auctions/:id/bids', requireAuth, async (req: AuthenticatedRequest
 
 
   try {
-    if (!customerId) {
-      res.status(401).json({ error: 'Unauthorized' });
-      return;
-    }
     const result = await placeBid(auctionId, customerId, amount);
     if (!result.ok) {
       res.status(result.status).json({ error: result.error, minAcceptableBid: result.minAcceptableBid });

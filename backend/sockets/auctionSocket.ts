@@ -2,11 +2,12 @@
   SOCKET CONTRACT — läs detta innan du jobbar i room.ts
   
   ANSLUTNING:
-    const socket = io('http://localhost:3000', { auth: { token: yourToken }, query: { roomName: auctionId } });
+    const socket = io('http://localhost:3000', { query: { roomName: auctionId } });
+   // Byt ut 3000 mot din PORT-variabel eller .env-värde
     Klienten joinar automatiskt rätt rum vid connect.
 
   CLIENT → SERVER:
-    socket.emit('placeBid', { amount: number, auctionId?: number })
+    socket.emit('placeBid', { customerId: number, amount: number, auctionId?: number })
     (auctionId hämtas automatiskt från roomName i query)
 
   SERVER → CLIENT (vid fel):
@@ -32,6 +33,7 @@ import { placeBid } from '../services/bidService';
 
 interface PlaceBidPayload {
   auctionId?: number;
+  customerId?: number;
   amount: number;
 }
 
@@ -61,7 +63,7 @@ io.on('connection', (socket: Socket) => {
   socket.on('placeBid', async (payload: PlaceBidPayload) => {
     const roomAuctionId = getAuctionIdFromSocket(socket);
     const requestAuctionId = Number(payload.auctionId ?? roomAuctionId);
-    const customerId = 1; // Number(socket.data.userId); * // Här skulle vi normalt hämta customerId från socket.data.userId som sattes i auth
+    const customerId = Number(payload.customerId); // Number(socket.data.userId); * // Här skulle vi normalt hämta customerId från socket.data.userId som sattes i auth
     const amount = Number(payload.amount);
    // Validera att vi har giltiga nummer för auctionId, customerId och amount
     if (!Number.isFinite(requestAuctionId) || !Number.isFinite(customerId) || !Number.isFinite(amount)) {
