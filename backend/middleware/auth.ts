@@ -10,6 +10,8 @@ export interface AuthenticatedRequest extends Request {
     };
 }
 
+
+// Middleware to protect routes that require authentication
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
