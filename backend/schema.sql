@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS auction_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE auction_test;
+CREATE DATABASE IF NOT EXISTS auction_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE auction_app;
 
 CREATE TABLE IF NOT EXISTS customers (
   id INT AUTO_INCREMENT PRIMARY KEY,
