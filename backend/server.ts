@@ -1,6 +1,6 @@
 import express from 'express';
 import http from 'http';
-import { Server } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 import cors from 'cors';
 import { testDataBaseConnection } from './data/mysql';
 import { socketAuthMiddleware } from './middleware/auth';
@@ -14,7 +14,7 @@ export const io = new Server(server, {
   },
 });
 
- // io.use(socketAuthMiddleware);
+// io.use(socketAuthMiddleware);
 
 app.use(express.json());
 app.use(express.static('public'));
@@ -25,14 +25,16 @@ require('./routes/healthRoutes');
 require('./sockets/auctionSocket');
 require('./routes/authRoutes');
 
-const PORT = 3000;
+
+const PORT = process.env.LOCALHOST_PORT;
+
 
 testDataBaseConnection().then((isConnected) => {
-if (isConnected) {
-server.listen(PORT, () => {
-console.log(`Server is running on http://localhost:${PORT}`);
-});
-} else {
-console.error('Failed to connect to database. Server not started.');
-}
+  if (isConnected) {
+    server.listen(PORT, () => {
+      console.log(`Server is running on http://localhost:${PORT}`);
+    });
+  } else {
+    console.error('Failed to connect to database. Server not started.');
+  }
 });

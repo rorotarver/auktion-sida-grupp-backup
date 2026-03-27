@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useEffect, useState } from "react";
 import { Auction } from "../models/Auction";
 import { fetchAuctions } from "../services/apiService";
@@ -17,8 +18,7 @@ export const ShowAuctions = () => {
     loadAuctions();
   }, []);
 
-  // Hämta auktioner här
-  // Rendera i return med map
+
   return (
     <section>
       {auctions.map((a) => (
@@ -33,4 +33,4 @@ export const ShowAuctions = () => {
   );
 };
 
-// Glöm inte placera komponenten i page.tsx return
+
