@@ -2,6 +2,7 @@ node_modules
 dist
 .env
 .env*
+!.env.example
 *.log
 http-client.private.env.json
 backend/http-client.private.env.json
