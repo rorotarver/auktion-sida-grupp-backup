@@ -13,7 +13,9 @@ export default function HomePage() {
   useEffect(() => {
     fetch("http://localhost:3001/api/auctions")
       .then((res) => res.json())
-      .then((data) => setAuctions(data));
+      .then((data) => {
+        setAuctions(Array.isArray(data) ? data : data.auctions ?? []);
+      });
   }, []);
 
   return (

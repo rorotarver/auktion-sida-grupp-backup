@@ -17,18 +17,22 @@ app.get('/api/auctions', async (req, res) => {
       title: string;
       starting_price: number;
       status: string;
+      end_time: string;       // ny rad 
       image_url: string | null;
     };
 
+    const limit = req.query.limit ? Number(req.query.limit) : null; // Ny rad för ge 3 st cards på startsidan
+    /* La till ny rad a.end_time i rows, så end_time inte syns. */
     const rows = await dbQuery<AuctionRow>
       (`
       Select
       a.id, a.car_id,
       a.title, a.starting_price,
-      a.status, c.image_url
+      a.status, a.end_time, 
+      c.image_url
       FROM auctions a
       JOIN cars c ON c.id = a.car_id
-      ORDER BY a.created_at DESC
+      ${limit ? `LIMIT ${limit}` : ''}
       `);
     res.json(rows);
   } catch (err) {
@@ -64,11 +68,13 @@ app.get('/api/auctions/:id', async (req, res) => {
         a.reserve_price,
         a.status,
         a.end_time,
+        c.image_url,
         COALESCE(MAX(b.amount), a.starting_price) AS current_price
       FROM auctions a
+      JOIN CARS c ON c.id = a.car_id
       LEFT JOIN bids b ON b.auction_id = a.id
       WHERE a.id = ?
-      GROUP BY a.id, a.title, a.description, a.starting_price, a.reserve_price, a.status, a.end_time
+      GROUP BY a.id, a.title, a.description, a.starting_price, a.reserve_price, a.status, a.end_time, c.image_url
       `, [id]);
 
     if (rows.length === 0) {

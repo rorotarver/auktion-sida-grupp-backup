@@ -13,7 +13,7 @@ export const pool = createPool({
     port: parseInt(process.env.DB_PORT || '3306'),
     charset: 'UTF8MB4_UNICODE_CI',
     connectionLimit: 10,
-    queueLimit: 0,
+    queueLimit: 0, // För svenska bokstäver ska fungera i databasen
 });
 
 
