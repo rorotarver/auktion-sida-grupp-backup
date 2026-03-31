@@ -2,12 +2,17 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getAuctionById, getBidsByAuction } from "../../services/apiService";
+import {
+  fetchCustomers,
+  getAuctionById,
+  getBidsByAuction,
+  type Customer,
+} from "../../services/apiService";
 import { Auction } from "../../models/Auction";
 import { Bid } from "../../models/Bid";
 import { io } from "socket.io-client";
 import type { Socket } from "socket.io-client";
-import styles from "./auctionDetail.module.css"
+import styles from "./auctionDetail.module.css";
 import Footer from "@/app/common/Footer";
 import NavBar from "@/app/common/NavBar";
 
@@ -27,13 +32,15 @@ export default function AuctionDetail() {
 
   const [auction, setAuction] = useState<Auction | null>(null);
   const [highestBid, setHighestBid] = useState<Bid | null>(null);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
 
   useEffect(() => {
     if (isNaN(id)) return;
 
     // Initiera socket
-    socket = io("http://localhost:5000", { query: { roomName: id } });
+    socket = io("http://localhost:3001", { query: { roomName: id } });
 
     socket.on("connect", () => console.log("Socket connected:", socket.id));
 
@@ -51,14 +58,17 @@ export default function AuctionDetail() {
 
     // Hämta initial data
     const loadData = async () => {
-      const auctionData = await getAuctionById(id);
-      console.log("image_url:", auctionData?.image_url);
-      console.log(auctionData);
-      setAuction(auctionData);
+      const [auctionData, bidsData, customerData] = await Promise.all([
+        getAuctionById(id),
+        getBidsByAuction(id),
+        fetchCustomers(),
+      ]);
 
-      const bidsData = await getBidsByAuction(id);
+      setAuction(auctionData);
+      setCustomers(customerData);
+      setSelectedCustomerId((current) => current ?? customerData[0]?.id ?? null);
+
       if (bidsData.length > 0) {
-        // Hitta högsta budet initialt
         const maxBid = bidsData.reduce(
           (max, b) => (Number(b.amount) > Number(max.amount) ? b : max),
           bidsData[0],
@@ -77,9 +87,14 @@ export default function AuctionDetail() {
 
   const handleBid = () => {
     if (!socket) return;
+    if (selectedCustomerId === null) {
+      alert("Välj en kund innan du lägger bud.");
+      return;
+    }
 
     socket.emit("placeBid", {
       auctionId: id,
+      customerId: selectedCustomerId,
       amount: Number(amount),
     });
 
@@ -89,8 +104,6 @@ export default function AuctionDetail() {
   if (!auction) return <p>Laddar auktion...</p>;
 
   return (
-
-
     <div>
       <NavBar />
       <div className={styles.container}>
@@ -118,15 +131,29 @@ export default function AuctionDetail() {
 
           {highestBid && <p>{highestBid.customer_name} har det högsta budet!</p>}
 
-          <input type="number"
+          {/* Lägg bud */}
+          <select
+            value={selectedCustomerId ?? ""}
+            onChange={(e) => setSelectedCustomerId(Number(e.target.value))}
+          >
+            {customers.length === 0 && <option value="">Inga kunder hittades</option>}
+            {customers.map((customer) => (
+              <option key={customer.id} value={customer.id}>
+                {customer.first_name} {customer.last_name}
+              </option>
+            ))}
+          </select>
+          <input
+            type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            placeholder="Ditt bud" className={styles.input}
+            placeholder="Ditt bud"
           />
-          <button onClick={handleBid} className={styles.button}>Lägg ditt bud</button>
+          <button onClick={handleBid}>Lägg bud</button>
         </div>
       </div>
       <Footer />
     </div>
   );
 }
+

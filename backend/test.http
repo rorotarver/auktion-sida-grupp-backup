@@ -1,23 +1,23 @@
 ### Health
-GET http://localhost:5000/api/health/db
+GET http://localhost:3000/api/health/db
 
 ### Auctions
-GET http://localhost:5000/api/auctions
+GET http://localhost:3000/api/auctions
 
 ### Auction by id
-GET http://localhost:5000/api/auctions/1
+GET http://localhost:3000/api/auctions/1
 
 ### Auction by invalid id
-GET http://localhost:5000/api/auctions/abc
+GET http://localhost:3000/api/auctions/abc
 
 ### Bids for one auction
-GET http://localhost:5000/api/auctions/2/bids
+GET http://localhost:3000/api/auctions/2/bids
 
 ### Return list of customers
-GET http://localhost:5000/api/customers
+GET http://localhost:3000/api/customers
 
 ### Place bid with valid data
-POST http://localhost:5000/api/auctions/1/bids
+POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
 
 {
@@ -26,7 +26,7 @@ Content-Type: application/json
 }
 
 ### Place bid (unknown customer)
-POST http://localhost:5000/api/auctions/1/bids
+POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
 
 {
@@ -35,7 +35,7 @@ Content-Type: application/json
 }
 
 ### Place bid (too low - should return 400)
-POST http://localhost:5000/api/auctions/1/bids
+POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
 
 
@@ -45,7 +45,7 @@ Content-Type: application/json
 }
 
 ### Place bid (invalid body - should return 400)
-POST http://localhost:5000/api/auctions/1/bids
+POST http://localhost:3000/api/auctions/1/bids
 Content-Type: application/json
 
 {
@@ -54,7 +54,7 @@ Content-Type: application/json
 }
 
 ### Place bid (invalid auction id - should return 400)
-POST http://localhost:5000/api/auctions/abc/bids
+POST http://localhost:3000/api/auctions/abc/bids
 Content-Type: application/json
 
 {
@@ -63,11 +63,11 @@ Content-Type: application/json
 }
 
 ### bidUpdate event
-GET http://localhost:5000/api/auctions/1/bids
+GET http://localhost:3000/api/auctions/1/bids
 
 
 ### login 
-POST http://localhost:5000/api/auth/login
+POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
 {

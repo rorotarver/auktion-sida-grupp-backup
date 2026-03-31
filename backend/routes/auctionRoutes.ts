@@ -13,7 +13,6 @@ app.get('/api/auctions', async (req, res) => {
   try {
     type AuctionRow = RowDataPacket & {
       id: number;
-      customer_id: number;
       car_id: number;
       title: string;
       starting_price: number;

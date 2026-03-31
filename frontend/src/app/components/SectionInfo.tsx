@@ -1,4 +1,4 @@
-import styles from "./SectionInfo.module.css"
+import styles from "../styles/SectionInfo.module.css"
 
 
 export default function SectionInformation() {

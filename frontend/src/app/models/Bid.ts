@@ -3,6 +3,6 @@ export type Bid = {
   auction_id: number;
   customer_id: number;
   customer_name: string;
-  amount: string;
+  amount: number;
   created_at: string;
 };

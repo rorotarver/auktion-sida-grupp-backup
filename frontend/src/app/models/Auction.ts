@@ -6,6 +6,7 @@ export type Auction = {
     title: string,
     description: string,
     starting_price: number,
+    current_price?: number;
     reserve_price: number,
     start_time: string,
     end_time: string,

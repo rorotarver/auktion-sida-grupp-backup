@@ -1,4 +1,4 @@
-import styles from "./AuctionGrid.module.css";
+import styles from "../styles/AuctionGrid.module.css";
 import AuctionCard from "./AuctionCard";
 import { Auction } from "../models/Auction";
 import Link from "next/link";

@@ -1,5 +1,5 @@
-import styles from "./BannerImage.module.css"
-import Link from "next/link"
+import styles from "../styles/BannerImage.module.css";
+import Link from "next/link";
 
 export default function BannerImage() {
     return (
@@ -19,5 +19,5 @@ export default function BannerImage() {
                 <Link href="#" className={styles.button}>Kontakta oss</Link>
             </div>
         </div>
-    )
+    );
 }
