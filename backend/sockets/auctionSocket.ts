@@ -59,13 +59,13 @@ io.on('connection', (socket: Socket) => {
   if (auctionId !== null) {
     socket.join(String(auctionId));
   }
- // Nu lyssnar vi på "placeBid" event från klienten
+  // Nu lyssnar vi på "placeBid" event från klienten
   socket.on('placeBid', async (payload: PlaceBidPayload) => {
     const roomAuctionId = getAuctionIdFromSocket(socket);
     const requestAuctionId = Number(payload.auctionId ?? roomAuctionId);
-    const customerId = Number(payload.customerId); // Number(socket.data.userId); * // Här skulle vi normalt hämta customerId från socket.data.userId som sattes i auth
+    const customerId = 1; // Number(payload.customerId); // Number(socket.data.userId); * // Här skulle vi normalt hämta customerId från socket.data.userId som sattes i auth
     const amount = Number(payload.amount);
-   // Validera att vi har giltiga nummer för auctionId, customerId och amount
+    // Validera att vi har giltiga nummer för auctionId, customerId och amount
     if (!Number.isFinite(requestAuctionId) || !Number.isFinite(customerId) || !Number.isFinite(amount)) {
       socket.emit('bidRefused', { error: 'Ogiltigt ID eller belopp' });
       return;
@@ -87,7 +87,7 @@ io.on('connection', (socket: Socket) => {
         });
         return;
       }
-    // Om budet placerades framgångsrikt, skicka uppdateringen till alla i rummet
+      // Om budet placerades framgångsrikt, skicka uppdateringen till alla i rummet
       io.to(String(requestAuctionId)).emit('bidUpdated', result.data);
     } catch (err) {
       console.error(err);
