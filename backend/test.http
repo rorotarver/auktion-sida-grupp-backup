@@ -19,46 +19,46 @@ GET http://localhost:5000/api/customers
 ### Place bid with valid data
 POST http://localhost:5000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer {{ JWT_TOKEN }}
 
 {
+"customerId": 1,
 "amount": 169999
 }
 
 ### Place bid (unknown customer)
 POST http://localhost:5000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer {{ JWT_TOKEN }}
 
 {
+"customerId": 999,
 "amount": 150000
 }
 
 ### Place bid (too low - should return 400)
 POST http://localhost:5000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer {{ JWT_TOKEN }}
 
 
 {
+"customerId": 1,
 "amount": 100
 }
 
 ### Place bid (invalid body - should return 400)
 POST http://localhost:5000/api/auctions/1/bids
 Content-Type: application/json
-Authorization: Bearer {{ JWT_TOKEN }}
 
 {
+"customerId": 1,
 "amount": "fel"
 }
 
 ### Place bid (invalid auction id - should return 400)
 POST http://localhost:5000/api/auctions/abc/bids
 Content-Type: application/json
-Authorization: Bearer {{ JWT_TOKEN }}
 
 {
+"customerId": 1,
 "amount": 135000
 }
 

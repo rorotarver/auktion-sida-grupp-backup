@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS auction_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE auction_test;
+CREATE DATABASE IF NOT EXISTS auction_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE auction_app;
 SET NAMES utf8mb4;
 
 CREATE TABLE IF NOT EXISTS customers (
@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS cars (
   mileage_km INT NOT NULL,
   color VARCHAR(50) NULL,
   image_url VARCHAR(255) NULL,
-  vin VARCHAR(40) NULL UNIQUE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_cars_seller FOREIGN KEY (seller_customer_id) REFERENCES customers(id)
 );
@@ -115,7 +114,7 @@ UPDATE cars SET image_url = '/images/bmw2002.jpg' WHERE id = 9;
 INSERT INTO auctions (id, car_id, title, description, starting_price, reserve_price, start_time, end_time, status)
 VALUES
   (1, 1, 'Volvo V60 2019', 'Vardagsbil i gott skick', 120000.00, 130000.00, NOW(), DATE_ADD(NOW(), INTERVAL 5 DAY), 'active'),
-  (2, 2, 'BMW 320i 2018', 'Nya bromsar och vinterdack', 98000.00, 110000.00, NOW(), DATE_ADD(NOW(), INTERVAL 3 DAY), 'active'),
+  (2, 2, 'BMW 320i 2018', 'Nya bromsar och vinterdäck', 98000.00, 110000.00, NOW(), DATE_ADD(NOW(), INTERVAL 3 DAY), 'active'),
   (3, 3, 'Tesla Model 3 2021', 'Long Range, full servicehistorik', 260000.00, 280000.00, NOW(), DATE_ADD(NOW(), INTERVAL 7 DAY), 'active'),
   (4, 4, 'Audi TT 2023', 'Supersnygg Audi med gott om liv kvar', 300000.00, 330000.00, NOW(), DATE_ADD(NOW(), INTERVAL 5 DAY), 'active'),
   (5, 5, 'Porsche 911 2005', 'Sportbil som funkar lika bra idag som vid lansering', 200000.00, 220000.00, NOW(), DATE_ADD(NOW(), INTERVAL 5 DAY), 'active'),
