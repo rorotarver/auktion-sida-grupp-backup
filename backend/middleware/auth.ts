@@ -1,6 +1,4 @@
 import { Socket } from "socket.io";
-import { verifyToken } from "../services/authService";
-import { NextFunction, Request, Response } from "express";
 
 
 
@@ -30,19 +28,7 @@ import { NextFunction, Request, Response } from "express";
 
 // }
 
-export function socketAuthMiddleware(socket: Socket, next: (err?: Error) => void) {
-   // const token = socket.handshake.auth?.token;
-  //  if(!token) {
-      //  return next(new Error('Authentication error: No token provided'));
- //  }
-
- //   try {
-  //      const decoded = verifyToken(token);
-  //          return next(new Error('Authentication error: Invalid token'));
-   //     }
-   // } catch (err) {
-   //     return next(new Error('Authentication error: Token verification failed'));
-  //  }
-  //  socket.data.userId = (verifyToken(token) as { id: number }).id; * //
-    next();
-}
+// export function socketAuthMiddleware(socket: Socket, next: (err?: Error) => void) {
+ // void socket;
+ // next();
+// }

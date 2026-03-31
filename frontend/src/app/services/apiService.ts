@@ -1,8 +1,17 @@
-import { Auction } from "../models/Auction";
+import { Auction } from "../models/auction.types";
 import { Bid } from "../models/Bid";
+import { PlaceBidResponse } from "../models/PlaceBidResponse";
 
+
+export type Customer = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+};
 
 const API_URL = "http://localhost:3000/api/auctions"; // Ändra till korrekt URL
+const CUSTOMERS_URL = "http://localhost:3000/api/customers";
 
 // Hämtar alla auktioner
 export const fetchAuctions = async (): Promise<Auction[]> => {
@@ -42,6 +51,16 @@ export const getBidsByAuction = async (auctionId: number): Promise<Bid[]> => {
 
   const data = await response.json();
   return data;
+};
+
+export const fetchCustomers = async (): Promise<Customer[]> => {
+  const response = await fetch(CUSTOMERS_URL);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch customers");
+  }
+
+  return response.json();
 };
 
 // Skickar ett nytt bud

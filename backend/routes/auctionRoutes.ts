@@ -13,7 +13,6 @@ app.get('/api/auctions', async (req, res) => {
   try {
     type AuctionRow = RowDataPacket & {
       id: number;
-      customer_id: number;
       car_id: number;
       title: string;
       starting_price: number;
@@ -24,12 +23,12 @@ app.get('/api/auctions', async (req, res) => {
     const rows = await dbQuery<AuctionRow>
       (`
       Select
-      a.id, a.customer_id, a.car_id,
+      a.id, a.car_id,
       a.title, a.starting_price,
       a.status, c.image_url
       FROM auctions a
       JOIN cars c ON c.id = a.car_id
-      LIMIT 3
+      ORDER BY a.created_at DESC
       `);
     res.json(rows);
   } catch (err) {

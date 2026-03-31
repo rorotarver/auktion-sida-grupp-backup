@@ -2,7 +2,12 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getAuctionById, getBidsByAuction } from "../../services/apiService";
+import {
+  fetchCustomers,
+  getAuctionById,
+  getBidsByAuction,
+  type Customer,
+} from "../../services/apiService";
 import { Auction } from "../../models/Auction";
 import { Bid } from "../../models/Bid";
 import { io, Socket } from "socket.io-client";
@@ -15,6 +20,8 @@ export default function AuctionDetail() {
 
   const [auction, setAuction] = useState<Auction | null>(null);
   const [highestBid, setHighestBid] = useState<Bid | null>(null);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
 
   useEffect(() => {
@@ -39,12 +46,17 @@ export default function AuctionDetail() {
 
     // Hämta initial data
     const loadData = async () => {
-      const auctionData = await getAuctionById(id);
-      setAuction(auctionData);
+      const [auctionData, bidsData, customerData] = await Promise.all([
+        getAuctionById(id),
+        getBidsByAuction(id),
+        fetchCustomers(),
+      ]);
 
-      const bidsData = await getBidsByAuction(id);
+      setAuction(auctionData);
+      setCustomers(customerData);
+      setSelectedCustomerId((current) => current ?? customerData[0]?.id ?? null);
+
       if (bidsData.length > 0) {
-        // Hitta högsta budet initialt
         const maxBid = bidsData.reduce(
           (max, b) => (Number(b.amount) > Number(max.amount) ? b : max),
           bidsData[0],
@@ -63,9 +75,14 @@ export default function AuctionDetail() {
 
   const handleBid = () => {
     if (!socket) return;
+    if (selectedCustomerId === null) {
+      alert("Välj en kund innan du lägger bud.");
+      return;
+    }
 
     socket.emit("placeBid", {
       auctionId: id,
+      customerId: selectedCustomerId,
       amount: Number(amount),
     });
 
@@ -90,6 +107,17 @@ export default function AuctionDetail() {
       {highestBid && <p>{highestBid.customer_name} har det högsta budet!</p>}
 
       {/* Lägg bud */}
+      <select
+        value={selectedCustomerId ?? ""}
+        onChange={(e) => setSelectedCustomerId(Number(e.target.value))}
+      >
+        {customers.length === 0 && <option value="">Inga kunder hittades</option>}
+        {customers.map((customer) => (
+          <option key={customer.id} value={customer.id}>
+            {customer.first_name} {customer.last_name}
+          </option>
+        ))}
+      </select>
       <input
         type="number"
         value={amount}

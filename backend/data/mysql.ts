@@ -11,7 +11,7 @@ export const pool = createPool({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_DATABASE,
     port: parseInt(process.env.DB_PORT || '3306'),
-    charset: 'utf8mb4',
+    charset: 'UTF8MB4_UNICODE_CI',
     connectionLimit: 10,
     queueLimit: 0,
 });

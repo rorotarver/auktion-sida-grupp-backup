@@ -1,4 +1,4 @@
-import styles from "./BannerImage.module.css"
+import styles from "../styles/BannerImage.module.css"
 
 export default function BannerImage() {
     return (

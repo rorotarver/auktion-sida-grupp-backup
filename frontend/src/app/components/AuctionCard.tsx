@@ -1,4 +1,4 @@
-import styles from "./AuctionCard.module.css";
+import styles from "../styles/AuctionCard.module.css";
 import Link from "next/link";
 import type { AuctionCardProps } from "../models/auction.types";
 
@@ -18,7 +18,7 @@ export default function AuctionCard({ auction }: AuctionCardProps) {
 
                 <div className={styles.imageWrapper}>
                     <img
-                        src={auction.image_url ?? "/images/placeholder.jpg"}
+                        src={auction.image_url || "/images/CarView.png"}
                         alt={auction.title}
                         className={styles.image}
                     />
