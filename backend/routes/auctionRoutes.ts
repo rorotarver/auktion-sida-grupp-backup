@@ -27,7 +27,7 @@ app.get('/api/auctions', async (req, res) => {
     const rows = await dbQuery<AuctionRow>
       (`
       Select
-      a.id, a.customer_id, a.car_id,
+      a.id, a.car_id,
       a.title, a.starting_price,
       a.status, a.end_time, 
       c.image_url
@@ -69,11 +69,13 @@ app.get('/api/auctions/:id', async (req, res) => {
         a.reserve_price,
         a.status,
         a.end_time,
+        c.image_url,
         COALESCE(MAX(b.amount), a.starting_price) AS current_price
       FROM auctions a
+      JOIN CARS c ON c.id = a.car_id
       LEFT JOIN bids b ON b.auction_id = a.id
       WHERE a.id = ?
-      GROUP BY a.id, a.title, a.description, a.starting_price, a.reserve_price, a.status, a.end_time
+      GROUP BY a.id, a.title, a.description, a.starting_price, a.reserve_price, a.status, a.end_time, c.image_url
       `, [id]);
 
     if (rows.length === 0) {

@@ -13,8 +13,12 @@ export default function HomePage() {
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auctions?limit=3`) // Alexander använder port 5000
       .then((res) => res.json())
-      .then((data) => setAuctions(data));
+      .then((data) => {
+        setAuctions(Array.isArray(data) ? data : data.auctions ?? []);
+      })
   }, []);
+
+
 
   return (
     <div style={{ minHeight: "100vh" }}>
