@@ -18,7 +18,7 @@ export default function SectionInformation() {
                         <img src="/images/TeslaBlack.png" alt="Tesla" />
                     </div>
                     <div className={styles.brand}>
-                        <img src="/images/NissanBlack.png" alt="Nissan" />
+                        <img src="/images/FiatB-logo.png" alt="Fiat" />
                     </div>
                 </div>
             </div>
