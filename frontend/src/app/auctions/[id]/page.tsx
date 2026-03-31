@@ -52,6 +52,7 @@ export default function AuctionDetail() {
     // Hämta initial data
     const loadData = async () => {
       const auctionData = await getAuctionById(id);
+      console.log("image_url:", auctionData?.image_url);
       console.log(auctionData);
       setAuction(auctionData);
 
