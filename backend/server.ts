@@ -24,7 +24,7 @@ require('./sockets/auctionSocket');
 require('./routes/authRoutes');
 
 
-const PORT = process.env.LOCALHOST_PORT || 3000; // Använd LOCALHOST_PORT från .env eller default till 3000
+const PORT = process.env.LOCALHOST_PORT || 3001; // Använd LOCALHOST_PORT från .env eller default till 3001
 
 
 testDataBaseConnection().then((isConnected) => {

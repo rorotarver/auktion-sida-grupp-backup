@@ -10,8 +10,8 @@ export type Customer = {
   email: string;
 };
 
-const API_URL = "http://localhost:3000/api/auctions"; // Ändra till korrekt URL
-const CUSTOMERS_URL = "http://localhost:3000/api/customers";
+const API_URL = "http://localhost:3001/api/auctions";
+const CUSTOMERS_URL = "http://localhost:3001/api/customers";
 
 // Hämtar alla auktioner
 export const fetchAuctions = async (): Promise<Auction[]> => {

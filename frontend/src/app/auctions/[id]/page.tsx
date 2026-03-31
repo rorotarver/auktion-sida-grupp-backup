@@ -28,7 +28,7 @@ export default function AuctionDetail() {
     if (isNaN(id)) return;
 
     // Initiera socket
-    socket = io("http://localhost:3000", { query: { roomName: id } });
+    socket = io("http://localhost:3001", { query: { roomName: id } });
 
     socket.on("connect", () => console.log("Socket connected:", socket.id));
 
