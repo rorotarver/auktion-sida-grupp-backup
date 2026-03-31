@@ -5,9 +5,21 @@ import { useEffect, useState } from "react";
 import { getAuctionById, getBidsByAuction } from "../../services/apiService";
 import { Auction } from "../../models/Auction";
 import { Bid } from "../../models/Bid";
-import { io, Socket } from "socket.io-client";
+import { io } from "socket.io-client";
+import type { Socket } from "socket.io-client";
+import styles from "./auctionDetail.module.css"
+import Footer from "@/app/common/Footer";
+import NavBar from "@/app/common/NavBar";
 
 let socket: Socket;
+
+function formatPrice(amount: number): string {
+  return new Intl.NumberFormat("sv-SE", {
+    style: "currency",
+    currency: "SEK",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
 
 export default function AuctionDetail() {
   const params = useParams();
@@ -21,7 +33,7 @@ export default function AuctionDetail() {
     if (isNaN(id)) return;
 
     // Initiera socket
-    socket = io("http://localhost:3000", { query: { roomName: id } });
+    socket = io("http://localhost:5000", { query: { roomName: id } });
 
     socket.on("connect", () => console.log("Socket connected:", socket.id));
 
@@ -32,7 +44,7 @@ export default function AuctionDetail() {
       );
     });
 
-    socket.on("bidRefused", (err) => {
+    socket.on("bidRefused", (err: { error: string }) => {
       console.error("Bud nekades:", err);
       alert(err.error);
     });
@@ -40,6 +52,7 @@ export default function AuctionDetail() {
     // Hämta initial data
     const loadData = async () => {
       const auctionData = await getAuctionById(id);
+      console.log(auctionData);
       setAuction(auctionData);
 
       const bidsData = await getBidsByAuction(id);
@@ -75,28 +88,44 @@ export default function AuctionDetail() {
   if (!auction) return <p>Laddar auktion...</p>;
 
   return (
+
+
     <div>
-      <h1>{auction.title}</h1>
+      <NavBar />
+      <div className={styles.container}>
+        <img
+          src={auction.image_url || "/images/placeholder.jpg"}
+          alt={auction.title}
+          className={styles.image}
+        />
+        <div className={styles.info}>
+          <h1 className={styles.title}>{auction.title}</h1>
+          <p className={styles.description}>{auction.description}</p>
+          <p className={styles.price}>Utropspris: {formatPrice(auction.starting_price)}</p>
+          <p className={styles.status}>Status: {auction.status}</p>
+          <p className={styles.time}>Start: {auction.start_time}</p>
+          <p className={styles.time}>Slut: {auction.end_time}</p>
+        </div>
 
-      {/* Högsta bud */}
-      <h2>Högsta bud:</h2>
-      {highestBid ? (
-        <p>{Number(highestBid.amount).toLocaleString("sv-SE")} kr</p>
-      ) : (
-        <p>Inga bud än</p>
-      )}
+        <div className={styles.bidSection}>
+          <h2>Högsta bud</h2>
+          {highestBid ? (
+            <p>{Number(highestBid.amount).toLocaleString("sv-SE")} kr</p>
+          ) : (
+            <p>Inga bud än</p>
+          )}
 
-      {/* Vem leder */}
-      {highestBid && <p>{highestBid.customer_name} har det högsta budet!</p>}
+          {highestBid && <p>{highestBid.customer_name} har det högsta budet!</p>}
 
-      {/* Lägg bud */}
-      <input
-        type="number"
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-        placeholder="Ditt bud"
-      />
-      <button onClick={handleBid}>Lägg bud</button>
+          <input type="number"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="Ditt bud" className={styles.input}
+          />
+          <button onClick={handleBid} className={styles.button}>Lägg ditt bud</button>
+        </div>
+      </div>
+      <Footer />
     </div>
   );
 }

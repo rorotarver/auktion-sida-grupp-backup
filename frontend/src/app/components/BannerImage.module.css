@@ -17,11 +17,11 @@
 
 .content h2 {
     font-size: 1.7rem;
-    margin-bottom: 12px;
+    margin-bottom: 22px;
     color: gray;
 }
 
-.content button {
+.button {
     padding: 12px 22px;
     margin: 20px;
     border: none;
@@ -32,7 +32,7 @@
     font-size: 1.2rem;
 }
 
-.content button:hover {
+.button:hover {
     background-color: #155470;
     cursor: pointer;
 }

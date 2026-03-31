@@ -11,7 +11,7 @@ export default function HomePage() {
   const [auctions, setAuctions] = useState<Auction[]>([]);
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/auctions") // Alexander använder port 5000
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auctions?limit=3`) // Alexander använder port 5000
       .then((res) => res.json())
       .then((data) => setAuctions(data));
   }, []);

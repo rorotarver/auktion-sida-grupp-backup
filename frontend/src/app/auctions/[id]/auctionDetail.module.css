@@ -1,0 +1,87 @@
+/* Container för hela auktionen */
+.container {
+    max-width: 600px;
+    /* valfri max-bredd */
+    margin: 0 auto;
+    /* centrerad på sidan */
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    /* stackar allt vertikalt */
+    gap: 1rem;
+    /* mellan element */
+}
+
+/* Bilden */
+.image {
+    width: 100%;
+    /* fyller container */
+    height: 400px;
+    /* stor höjd */
+    object-fit: cover;
+    /* fyller rutan utan att sträcka bilden */
+    border-radius: 8px;
+    background-color: #eee;
+    /* syns även om bilden inte laddas */
+}
+
+/* Info-sektionen */
+.info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    /* mellan varje rad */
+}
+
+/* Titlar, pris, status etc */
+.title {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.description {
+    font-size: 1rem;
+    color: #555;
+}
+
+.price {
+    font-weight: bold;
+}
+
+.status {
+    color: green;
+}
+
+.time {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* Bud-sektion */
+.bidSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-top: 1px solid #ccc;
+    padding-top: 1rem;
+}
+
+/* Input och knapp */
+.input {
+    padding: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+.button {
+    padding: 0.5rem;
+    background-color: #0f3547;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #005bb5;
+}

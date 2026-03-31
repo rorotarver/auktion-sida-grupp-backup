@@ -32,7 +32,7 @@ export default function Footer() {
             </div>
 
             <div className={styles.logo}>
-                <img src="images/LoggaTonyBil.png" alt="Logga"
+                <img src="/images/LoggaTonyBil.png" alt="Logga"
                     draggable={false}
                 />
             </div>

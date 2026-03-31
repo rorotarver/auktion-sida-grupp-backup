@@ -1,4 +1,5 @@
 import styles from "./BannerImage.module.css"
+import Link from "next/link"
 
 export default function BannerImage() {
     return (
@@ -12,10 +13,10 @@ export default function BannerImage() {
         }}>
 
             <div className={styles.content}>
-                <h1>Välkommen till Top Car</h1>
+                <h1>Välkommen till Tonys bilar</h1>
                 <h2>Vi har moderna bilar för ditt behov</h2>
-                <button>Bilar</button>
-                <button>Kontakta oss</button>
+                <Link href="/auctions" className={styles.button}>Bilar</Link>
+                <Link href="#" className={styles.button}>Kontakta oss</Link>
             </div>
         </div>
     )

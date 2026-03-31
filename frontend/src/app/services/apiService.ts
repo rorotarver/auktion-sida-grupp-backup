@@ -2,7 +2,7 @@ import { Auction } from "../models/Auction";
 import { Bid } from "../models/Bid";
 
 
-const API_URL = "http://localhost:3000/api/auctions"; // Ändra till korrekt URL
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/auctions`;
 
 // Hämtar alla auktioner
 export const fetchAuctions = async (): Promise<Auction[]> => {
