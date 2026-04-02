@@ -1,6 +1,6 @@
 import express from 'express';
 import http from 'http';
-import { Server, Socket } from 'socket.io';
+import { Server } from 'socket.io';
 import cors from 'cors';
 import { testDataBaseConnection } from './data/mysql';
 
@@ -21,7 +21,7 @@ app.use(express.static('public'));
 require('./routes/auctionRoutes');
 require('./routes/healthRoutes');
 require('./sockets/auctionSocket');
-require('./routes/authRoutes');
+
 
 
 const PORT = process.env.LOCALHOST_PORT || 3001; // Använd LOCALHOST_PORT från .env eller default till 3001
