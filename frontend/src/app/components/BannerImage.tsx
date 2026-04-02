@@ -16,7 +16,7 @@ export default function BannerImage() {
                 <h1>Välkommen till Tonys bilar</h1>
                 <h2>Vi har moderna bilar för ditt behov</h2>
                 <Link href="/auctions" className={styles.button}>Bilar</Link>
-                <Link href="#" className={styles.button}>Kontakta oss</Link>
+                <Link href="/contact" className={styles.button}>Kontakta oss</Link>
             </div>
         </div>
     );
